@@ -78,6 +78,11 @@
     return [e1, e2];
   }
 
+  function insideDeep(p, k) {
+    const dx = p[0] / (1.12 * k), dy = (p[1] - 1.52) / (1.08 * k);
+    return dx * dx + dy * dy <= 1.0;
+  }
+
   function outsideHead(p) {
     const dx = p[0] / 1.12, dy = (p[1] - 1.52) / 1.08;
     return dx * dx + dy * dy > 1.0;
@@ -120,7 +125,9 @@
       const lift = 0.45 + R() * 0.9;
       for (let i = 0; i < nP; i++) {
         const u = Math.pow(R(), 0.85);
-        const v = R() * 2 - 1;
+        let v = R() * 2 - 1;
+        const rimPt = R() < 0.18;
+        if (rimPt) v = (R() < 0.5 ? -1 : 1) * (0.82 + 0.18 * R());
         const p = pp(a, u, v, lift);
         if (outsideHead(p)) continue;
         const pu = pp(a, Math.min(1, u + 0.012), v, lift);
@@ -132,7 +139,7 @@
         const av = Math.abs(v);
         let col = mix([0.64, 0.06, 0.32], P.petalMid, 0.22 + 0.55 * u);
         col = mix(col, P.petalPink, 0.25 + 0.45 * smooth(0.0, 0.55, av));
-        col = mix(col, [0.99, 0.94, 0.93], smooth(0.60, 0.96, av) * 0.82);
+        col = mix(col, [0.99, 0.94, 0.93], smooth(0.62, 0.97, av) * 0.62);
         col = mix(col, [0.99, 0.94, 0.93], smooth(0.86, 1.0, u) * 0.75);
         col = mix(col, [0.26, 0.01, 0.11], smooth(0.48, 0.0, u) * 0.85);
         const stri = Math.pow(0.5 + 0.5 * Math.cos(v * 26.0), 6.0);
@@ -145,7 +152,7 @@
         if (rnd < 0.020) col = mix(col, P.petalDark, 0.45);
         else if (rnd < 0.030) col = mix(col, [1.0, 0.95, 0.97], 0.40);
 
-        const size = 0.0112 * (0.8 + R() * 0.45) * (0.85 + 0.25 * s);
+        const size = 0.0112 * (0.8 + R() * 0.45) * (0.85 + 0.25 * s) * (rimPt ? 1.10 : 1.0);
         const closed = [
           c[0] + (p[0] - c[0]) * 0.30 + n[0] * 0.10 * s,
           c[1] + (p[1] - c[1]) * 0.30 + n[1] * 0.10 * s,
@@ -155,36 +162,39 @@
       }
     }
 
-    for (let k = 0; k < 6; k++) {
+    const stamenOK = insideDeep(c, 0.88);
+    for (let k = 0; k < 6 && stamenOK; k++) {
       const a = rot + (k / 6) * Math.PI * 2 + 0.3;
       const ca = Math.cos(a), sa = Math.sin(a);
       const out = [e1[0]*ca + e2[0]*sa, e1[1]*ca + e2[1]*sa, e1[2]*ca + e2[2]*sa];
       const side = norm(cross(n, out));
-      const L = 0.40 * s * (0.92 + R() * 0.24);
-      for (let i = 0; i < 16; i++) {
-        const t = i / 15;
-        const bow = Math.sin(Math.PI * t) * 0.11 * L;
+      const L = 0.27 * s * (0.92 + R() * 0.24);
+      const FX = 0.52, FZ = 0.50;
+      for (let i = 0; i < 40; i++) {
+        const t = (i + R() * 0.8) / 40;
+        const arc2 = Math.sin(Math.PI * Math.min(1, t * 0.92)) * 0.34 * L;
+        const bow = Math.sin(Math.PI * t) * 0.030 * L;
         const p = [
-          c[0] + out[0] * L * 0.78 * t + n[0] * (L * 0.52 * t) + side[0] * bow,
-          c[1] + out[1] * L * 0.78 * t + n[1] * (L * 0.52 * t) + side[1] * bow,
-          c[2] + out[2] * L * 0.78 * t + n[2] * (L * 0.52 * t) + side[2] * bow
+          c[0] + out[0] * L * FX * t + n[0] * (L * FZ * t + arc2) + side[0] * bow,
+          c[1] + out[1] * L * FX * t + n[1] * (L * FZ * t + arc2) + side[1] * bow,
+          c[2] + out[2] * L * FX * t + n[2] * (L * FZ * t + arc2) + side[2] * bow
         ];
-        if (outsideHead(p)) continue;
+        if (outsideHead(p) || !insideDeep(p, 0.95)) continue;
         B.add(p, [c[0] + n[0]*0.06, c[1] + n[1]*0.06, c[2] + n[2]*0.06], n,
-              mix(P.filament, P.petalPale, R() * 0.35), dBase + R() * 0.08, 0.0090);
+              mix([0.86, 0.82, 0.66], [0.97, 0.93, 0.86], R() * 0.6), dBase + R() * 0.08, 0.0078);
       }
-      const tip = [c[0] + out[0]*L*0.78 + n[0]*L*0.52,
-                   c[1] + out[1]*L*0.78 + n[1]*L*0.52,
-                   c[2] + out[2]*L*0.78 + n[2]*L*0.52];
-      for (let i = 0; i < 22; i++) {
-        const t = R() * 2 - 1, w = (R() - 0.5) * 0.016 * s;
+      const tip = [c[0] + out[0]*L*FX + n[0]*(L*FZ + Math.sin(Math.PI*0.92)*0.34*L),
+                   c[1] + out[1]*L*FX + n[1]*(L*FZ + Math.sin(Math.PI*0.92)*0.34*L),
+                   c[2] + out[2]*L*FX + n[2]*(L*FZ + Math.sin(Math.PI*0.92)*0.34*L)];
+      for (let i = 0; i < 46; i++) {
+        const t = R() * 2 - 1, w = (R() - 0.5) * 0.011 * s;
         const p = [
-          tip[0] + out[0]*(t*0.022*s) + side[0]*w,
-          tip[1] + out[1]*(t*0.022*s) + side[1]*w,
-          tip[2] + out[2]*(t*0.022*s) + side[2]*w
+          tip[0] + out[0]*(t*0.013*s) + side[0]*w,
+          tip[1] + out[1]*(t*0.013*s) + side[1]*w,
+          tip[2] + out[2]*(t*0.013*s) + side[2]*w
         ];
-        if (outsideHead(p)) continue;
-        B.add(p, tip, out, mix(P.anther, [0.88, 0.44, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0146);
+        if (outsideHead(p) || !insideDeep(p, 0.95)) continue;
+        B.add(p, tip, out, mix(P.anther, [0.90, 0.46, 0.11], R() * 0.7), dBase + R() * 0.08, 0.0172);
       }
     }
     for (let i = 0; i < 40; i++) {
