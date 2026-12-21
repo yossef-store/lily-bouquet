@@ -258,7 +258,7 @@
 
   // ---------- sizing ----------
   let W = 1, H = 1, dpr = 1, baseDist = 7.5;
-  const BQ_W = 2.66, BQ_H = 2.85;
+  const BQ_W = 2.62, BQ_H = 2.95;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -292,7 +292,7 @@
     const dist = baseDist * (1 - 0.10 * zoom) * (1 + 0.008 * Math.sin(t * 0.9));
     const target = [
       Math.sin(t * 0.13) * 0.02,
-      1.18 + zoom * 0.10,
+      1.34 + zoom * 0.10,
       0
     ];
     const eye = [target[0], target[1] + 0.06, target[2] + dist];
@@ -340,7 +340,7 @@
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uTime'), t);
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uPixel'), pixel);
     gl.uniform3fv(gl.getUniformLocation(progBfly, 'uCam'), new Float32Array(eye));
-    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([0.68, 1.94, 1.06]));
+    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([0.60, 2.14, 1.02]));
     bindAttribs(bfly);
     gl.drawArrays(gl.POINTS, 0, bfly.count);
     unbindAttribs(progBfly, bfly);
