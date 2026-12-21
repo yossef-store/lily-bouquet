@@ -34,11 +34,11 @@
     roseLite:  [0.74, 0.45, 0.54],
     leafDark:  [0.07, 0.17, 0.10],
     leafMid:   [0.14, 0.30, 0.18],
-    paperDark: [0.25, 0.11, 0.15],
-    paperMid:  [0.45, 0.24, 0.28],
-    paperLite: [0.68, 0.46, 0.49],
-    ribbonLt:  [0.82, 0.60, 0.65],
-    ribbonMd:  [0.50, 0.28, 0.34],
+    paperDark: [0.40, 0.19, 0.24],
+    paperMid:  [0.66, 0.40, 0.44],
+    paperLite: [0.95, 0.76, 0.77],
+    ribbonLt:  [0.94, 0.76, 0.80],
+    ribbonMd:  [0.62, 0.38, 0.44],
     bflyDeep:  [0.03, 0.15, 0.42],
     bflyMid:   [0.10, 0.42, 0.86],
     bflyLite:  [0.45, 0.76, 1.00]
@@ -56,10 +56,10 @@
     // scatter start: shell around the bouquet, biased to the camera side
     const th = R() * Math.PI * 2;
     const ph = Math.acos(2 * R() - 1);
-    const rad = 1.5 + Math.pow(R(), 0.65) * 2.6;
+    const rad = 0.75 + Math.pow(R(), 0.65) * 1.35;
     const sx = Math.sin(ph) * Math.cos(th) * rad;
-    const sy = Math.cos(ph) * rad * 1.05 + 0.35;
-    const sz = Math.sin(ph) * Math.sin(th) * rad * 0.62 + 0.9;
+    const sy = Math.cos(ph) * rad * 1.35 + 0.55;
+    const sz = Math.sin(ph) * Math.sin(th) * rad * 0.55 + 0.95;
 
     this.tx.push(t[0], t[1], t[2]);
     this.cx.push(closed[0], closed[1], closed[2]);
@@ -79,7 +79,7 @@
   }
 
   function outsideHead(p) {
-    const dx = p[0] / 1.24, dy = (p[1] - 1.48) / 0.94;
+    const dx = p[0] / 1.12, dy = (p[1] - 1.52) / 1.08;
     return dx * dx + dy * dy > 1.0;
   }
 
@@ -89,7 +89,6 @@
     const [e1, e2] = basis(n);
     const rot = R() * Math.PI * 2;
     const len = 0.42 * s;
-    const curl = 0.80 + R() * 0.40;
     const tone = 0.58 + R() * 0.86;
     const hueShift = (R() - 0.5) * 0.10;
 
@@ -97,11 +96,12 @@
       const ca = Math.cos(a), sa = Math.sin(a);
       const rx = e1[0]*ca + e2[0]*sa, ry = e1[1]*ca + e2[1]*sa, rz = e1[2]*ca + e2[2]*sa;
       const lx = -e1[0]*sa + e2[0]*ca, ly = -e1[1]*sa + e2[1]*ca, lz = -e1[2]*sa + e2[2]*ca;
-      const hw = 0.310 * len * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.56)), 0.50) *
-                 (1 + 0.04 * Math.sin(3.0 * Math.PI * u));
+      const wProf = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.70)), 0.46);
+      const hw = 0.245 * len * wProf * (0.42 + 0.58 * u) * (1 + 0.03 * Math.sin(3.0 * Math.PI * u));
       const r = len * u;
-      const z = (0.05 * Math.sin(Math.PI * Math.min(1, u * 1.05)) - 0.10 * u * u * u) * len * lift
-              + 0.012 * len * (1 - v * v) * Math.sin(Math.PI * u);
+      const z = (0.07 * Math.sin(Math.PI * Math.min(1, u * 1.05)) - 0.09 * u * u * u) * len * lift
+              - 0.07 * len * v * v * u * u
+              + 0.02 * len * (1 - v * v) * Math.sin(Math.PI * u);
       return [
         c[0] + rx * r + lx * (v * hw) + n[0] * z,
         c[1] + ry * r + ly * (v * hw) + n[1] * z,
@@ -114,7 +114,7 @@
     for (let k = 0; k < petals; k++) {
       const a = rot + (k / petals) * Math.PI * 2 + (R() - 0.5) * 0.08;
       const dPetal = dBase + (k / petals) * dSpread * 0.45 + R() * dSpread * 0.35;
-      const tint = 0.84 + R() * 0.30;
+      const tint = 0.86 + R() * 0.26;
       const deepBias = R() * 0.30;
       const lift = 0.45 + R() * 0.9;
       for (let i = 0; i < nP; i++) {
@@ -129,20 +129,20 @@
         if (dot(nn, [p[0]-c[0], p[1]-c[1], p[2]-c[2]]) < 0) nn = [-nn[0], -nn[1], -nn[2]];
 
         const av = Math.abs(v);
-        let col = mix([0.62, 0.05, 0.30], P.petalMid, 0.25 + 0.55 * u);
+        let col = mix([0.64, 0.06, 0.32], P.petalMid, 0.22 + 0.55 * u);
         col = mix(col, P.petalPink, 0.25 + 0.45 * smooth(0.0, 0.55, av));
-        col = mix(col, [0.97, 0.90, 0.89], smooth(0.82, 0.99, av) * 0.85);
-        col = mix(col, [1.0, 0.94, 0.96], smooth(0.93, 1.0, u) * 0.75);
-        col = mix(col, [0.30, 0.02, 0.12], smooth(0.34, 0.0, av) * 0.70);
+        col = mix(col, [0.98, 0.92, 0.90], smooth(0.70, 0.98, av) * 0.90);
+        col = mix(col, [0.99, 0.94, 0.92], smooth(0.88, 1.0, u) * 0.60);
+        col = mix(col, [0.26, 0.01, 0.11], smooth(0.48, 0.0, u) * 0.85);
+        const stri = Math.pow(0.5 + 0.5 * Math.cos(v * 26.0), 6.0);
+        col = mix(col, [col[0] * 1.22 + 0.06, col[1] * 1.08 + 0.03, col[2] * 1.14 + 0.05], stri * 0.40);
         col = mix(col, P.petalDark, (1 - smooth(0.0, 0.16, u)) * (0.30 + deepBias * 0.5));
-        if (tone > 1.0) col = mix(col, [0.98, 0.90, 0.94], (tone - 1.0) * 0.55);
+        if (tone > 1.0) col = mix(col, [0.98, 0.90, 0.94], (tone - 1.0) * 0.45);
         else col = [col[0] * tone, col[1] * tone, col[2] * tone];
-        col = [col[0] * 1.02, col[1] * 1.0, col[2] * 1.0];
-        col = [col[0] * (1 + hueShift), col[1] * (1 - hueShift * 0.6), col[2] * (1 + hueShift * 0.4)];
         col = [col[0] * tint, col[1] * tint, col[2] * tint];
         const rnd = R();
-        if (rnd < 0.028) col = mix(col, P.petalDark, 0.45);
-        else if (rnd < 0.040) col = mix(col, [1.0, 0.95, 0.97], 0.40);
+        if (rnd < 0.020) col = mix(col, P.petalDark, 0.45);
+        else if (rnd < 0.030) col = mix(col, [1.0, 0.95, 0.97], 0.40);
 
         const size = 0.0112 * (0.8 + R() * 0.45) * (0.85 + 0.25 * s);
         const closed = [
@@ -158,26 +158,32 @@
       const a = rot + (k / 6) * Math.PI * 2 + 0.3;
       const ca = Math.cos(a), sa = Math.sin(a);
       const out = [e1[0]*ca + e2[0]*sa, e1[1]*ca + e2[1]*sa, e1[2]*ca + e2[2]*sa];
-      const L = 0.36 * s * (0.85 + R() * 0.30);
-      for (let i = 0; i < 10; i++) {
-        const t = i / 9;
+      const side = norm(cross(n, out));
+      const L = 0.32 * s * (0.90 + R() * 0.22);
+      for (let i = 0; i < 16; i++) {
+        const t = i / 15;
+        const bow = Math.sin(Math.PI * t) * 0.11 * L;
         const p = [
-          c[0] + out[0] * L * 0.85 * t + n[0] * L * t,
-          c[1] + out[1] * L * 0.85 * t + n[1] * L * t,
-          c[2] + out[2] * L * 0.85 * t + n[2] * L * t
+          c[0] + out[0] * L * 0.78 * t + n[0] * (L * 0.52 * t) + side[0] * bow,
+          c[1] + out[1] * L * 0.78 * t + n[1] * (L * 0.52 * t) + side[1] * bow,
+          c[2] + out[2] * L * 0.78 * t + n[2] * (L * 0.52 * t) + side[2] * bow
         ];
+        if (outsideHead(p)) continue;
         B.add(p, [c[0] + n[0]*0.06, c[1] + n[1]*0.06, c[2] + n[2]*0.06], n,
-              mix(P.filament, P.petalPale, R() * 0.3), dBase + R() * 0.08, 0.0088);
+              mix(P.filament, P.petalPale, R() * 0.35), dBase + R() * 0.08, 0.0090);
       }
-      const tip = [c[0] + out[0]*L*0.85 + n[0]*L, c[1] + out[1]*L*0.85 + n[1]*L, c[2] + out[2]*L*0.85 + n[2]*L];
-      for (let i = 0; i < 14; i++) {
-        const t = R() * 2 - 1, w = (R() - 0.5) * 0.013 * s;
+      const tip = [c[0] + out[0]*L*0.78 + n[0]*L*0.52,
+                   c[1] + out[1]*L*0.78 + n[1]*L*0.52,
+                   c[2] + out[2]*L*0.78 + n[2]*L*0.52];
+      for (let i = 0; i < 22; i++) {
+        const t = R() * 2 - 1, w = (R() - 0.5) * 0.016 * s;
         const p = [
-          tip[0] + out[0]*(t*0.020*s) + n[0]*w,
-          tip[1] + out[1]*(t*0.020*s) + n[1]*w,
-          tip[2] + out[2]*(t*0.020*s) + n[2]*w
+          tip[0] + out[0]*(t*0.022*s) + side[0]*w,
+          tip[1] + out[1]*(t*0.022*s) + side[1]*w,
+          tip[2] + out[2]*(t*0.022*s) + side[2]*w
         ];
-        B.add(p, tip, out, mix(P.anther, [0.85, 0.42, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0112);
+        if (outsideHead(p)) continue;
+        B.add(p, tip, out, mix(P.anther, [0.88, 0.44, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0128);
       }
     }
     for (let i = 0; i < 40; i++) {
@@ -186,19 +192,18 @@
     }
   }
 
-  // ================= ROSE (darker, rounded, behind the lilies) =================
   function rose(B, c, n, s, dBase, dSpread) {
     const R = B.R;
     const [e1, e2] = basis(n);
     const rot = R() * Math.PI * 2;
-    const layers = 5;
+    const layers = 6;
     for (let L = 0; L < layers; L++) {
       const nPet = 6 + L;
       const layerT = L / (layers - 1);
       const reach = (0.33 - 0.062 * L) * s;
       const rise = (0.25 - 0.128 * L) * s;
       for (let p = 0; p < nPet; p++) {
-        const a = rot + (p / nPet) * Math.PI * 2 + L * 0.55;
+        const a = rot + (p / nPet) * Math.PI * 2 + L * 0.82;
         const ca = Math.cos(a), sa = Math.sin(a);
         const rx = e1[0]*ca + e2[0]*sa, ry = e1[1]*ca + e2[1]*sa, rz = e1[2]*ca + e2[2]*sa;
         const lx = -e1[0]*sa + e2[0]*ca, ly = -e1[1]*sa + e2[1]*ca, lz = -e1[2]*sa + e2[2]*ca;
@@ -274,8 +279,8 @@
   // ================= WRAPPING PAPER =================
   function paper(B, dBase, dSpread) {
     const R = B.R;
-    const yRimBase = 0.90, yTie = 0.12, yBot = -0.08;
-    const rRim = 0.88, rTie = 0.084, rBot = 0.155;
+    const yRimBase = 0.80, yTie = -0.62, yBot = -0.94;
+    const rRim = 0.94, rTie = 0.11, rBot = 0.26;
     const folds = 9, ph = 0.7;
 
     function rimY(th) {
@@ -298,7 +303,7 @@
       return [Math.cos(th) * r, y, Math.sin(th) * r * 0.92];
     }
 
-    const NP = 110000;
+    const NP = 240000;
     for (let i = 0; i < NP; i++) {
       const t = Math.pow(R(), 0.85);
       const th = R() * Math.PI * 2;
@@ -312,10 +317,10 @@
       const creaseF = 0.5 + 0.5 * Math.cos(folds * th + ph);
       let col = mix(P.paperDark, P.paperMid, 0.30 + 0.55 * creaseF);
       col = mix(col, P.paperLite, Math.pow(creaseF, 2.2) * 0.62 + smooth(0.0, 0.20, t) * 0.26);
-      col = mix(col, P.paperDark, smooth(0.55, 1.0, t) * 0.45);
+      col = mix(col, P.paperDark, smooth(0.55, 1.0, t) * 0.30);
       if (R() < 0.008) col = mix(col, P.paperLite, 0.55);
 
-      const size = 0.0118 * (0.8 + R() * 0.5);
+      const size = 0.0168 * (0.8 + R() * 0.5);
       const delay = dBase + (1 - t) * dSpread * 0.5 + R() * dSpread * 0.5;
       B.add(p, p, nn, col, delay, size);
     }
@@ -324,7 +329,7 @@
   // ================= RIBBON BOW =================
   function ribbon(B, dBase, dSpread) {
     const R = B.R;
-    const knot = [0, 0.13, 0.12];
+    const knot = [0, -0.64, 0.17];
 
     function strip(fn, uN, wN, colFn, dSpreadLocal, sizeBase) {
       for (let i = 0; i < uN; i++) {
@@ -343,14 +348,14 @@
       const dir = norm([side * 0.97, 0.22, 0.08]);
       const up = norm([side * -0.10, 0.97, 0.10]);
       const nrm = norm(cross(dir, up));
-      const cL = [knot[0] + side * 0.170, knot[1] + 0.040, knot[2] + 0.03];
+      const cL = [knot[0] + side * 0.150, knot[1] + 0.056, knot[2] + 0.03];
       strip((u, w) => {
         const a = u * Math.PI * 2;
-        const rx = 0.180, ry = 0.112;
+        const rx = 0.165, ry = 0.104;
         const cx = Math.cos(a) * rx, cy = Math.sin(a) * ry;
         let ox = Math.cos(a) / rx, oy = Math.sin(a) / ry;
         const ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
-        const wOff = w * 0.092;
+        const wOff = w * 0.074;
         const px = cL[0] + dir[0] * (cx + ox * wOff) + up[0] * (cy + oy * wOff);
         const py = cL[1] + dir[1] * (cx + ox * wOff) + up[1] * (cy + oy * wOff);
         const pz = cL[2] + dir[2] * (cx + ox * wOff) + up[2] * (cy + oy * wOff) + 0.05 * Math.abs(w) * Math.cos(a);
@@ -366,10 +371,10 @@
     for (const side of [-1, 1]) {
       strip((u, w) => {
         if (u > 0.88 && Math.abs(w) < 0.42) return null;
-        const px = knot[0] + side * (0.030 + 0.180 * Math.pow(u, 0.8));
-        const py = knot[1] - 0.04 - 0.34 * u;
+        const px = knot[0] + side * (0.024 + 0.130 * Math.pow(u, 0.8));
+        const py = knot[1] - 0.03 - 0.34 * u;
         const pz = knot[2] + 0.03 * Math.sin(u * 3.0);
-        const wid = 0.105 * (1 - 0.18 * u);
+        const wid = 0.082 * (1 - 0.18 * u);
         const twist = 0.45 * Math.sin(u * 2.2);
         return {
           p: [
@@ -405,7 +410,7 @@
     // filler foliage inside the dome
     const C = [0, 1.46, 0];
     const RX = 0.96, RY = 0.74, RZ = 0.58;
-    for (let i = 0; i < (window.NO_FOLIAGE ? 0 : 11000); i++) {
+    for (let i = 0; i < (window.NO_FOLIAGE ? 0 : 20000); i++) {
       const ph = Math.acos(1 - R() * 1.0) * 0.92;
       const th = R() * Math.PI * 2;
       const k = 0.55 + 0.45 * R();
@@ -430,7 +435,10 @@
       [-0.56, 1.06,  0.52, 0.88],
       [ 0.58, 1.04,  0.52, 0.87],
       [ 0.02, 1.24,  0.66, 1.02],
-      [ 0.00, 1.86,  0.06, 0.90]
+      [ 0.00, 1.86,  0.06, 0.90],
+      [-0.22, 1.58,  0.24, 0.84],
+      [ 0.24, 1.60,  0.26, 0.83],
+      [-0.10, 1.30,  0.44, 0.80]
     ];
 
 
@@ -442,18 +450,21 @@
       [-0.86, 1.60,  0.26, 0.70],
       [ 0.88, 1.58,  0.26, 0.69],
       [-0.30, 1.30,  0.58, 0.74],
-      [ 0.34, 1.28,  0.58, 0.73]
+      [ 0.34, 1.28,  0.58, 0.73],
+      [-0.06, 1.72,  0.34, 0.62],
+      [ 0.12, 1.44,  0.50, 0.60]
     ];
 
 
 
 
-    for (const f of (window.NO_LILIES ? [] : LILIES)) {
+    const DF = (a) => [a[0] * 0.95, 1.50 + (a[1] - 1.50) * 1.14, a[2], a[3]];
+    for (const f of (window.NO_LILIES ? [] : LILIES.map(DF))) {
       const p = [f[0], f[1], f[2]];
       const n = norm([f[0] * 0.46, (f[1] - 1.46) * 0.40 + 0.06, 0.95]);
-      lily(B, p, n, f[3] * (0.97 + R() * 0.10), 0.38 + R() * 0.22, 0.30);
+      lily(B, p, n, f[3] * 1.06 * (0.97 + R() * 0.10), 0.38 + R() * 0.22, 0.30);
     }
-    for (const f of (window.NO_ROSES ? [] : ROSES)) {
+    for (const f of (window.NO_ROSES ? [] : ROSES.map(DF))) {
       const p = [f[0], f[1], f[2]];
       const n = norm([f[0] * 0.52, (f[1] - 1.46) * 0.44 + 0.08, 0.92]);
       rose(B, p, n, f[3], 0.30 + R() * 0.22, 0.28);
@@ -488,7 +499,7 @@
     const loc = [], side = [], col = [], sz = [], dl = [];
 
     function push(p, s, c, size, d) {
-      loc.push(p[0] * 0.74, p[1] * 0.74, p[2] * 0.74); side.push(s); col.push(c[0], c[1], c[2]); sz.push(size); dl.push(d);
+      loc.push(p[0] * 0.60, p[1] * 0.60, p[2] * 0.60); side.push(s); col.push(c[0], c[1], c[2]); sz.push(size); dl.push(d);
     }
 
     // body
