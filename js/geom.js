@@ -34,9 +34,9 @@
     roseLite:  [0.74, 0.45, 0.54],
     leafDark:  [0.07, 0.17, 0.10],
     leafMid:   [0.14, 0.30, 0.18],
-    paperDark: [0.40, 0.19, 0.24],
-    paperMid:  [0.66, 0.40, 0.44],
-    paperLite: [0.95, 0.76, 0.77],
+    paperDark: [0.29, 0.12, 0.16],
+    paperMid:  [0.56, 0.31, 0.35],
+    paperLite: [0.86, 0.62, 0.64],
     ribbonLt:  [0.94, 0.76, 0.80],
     ribbonMd:  [0.62, 0.38, 0.44],
     bflyDeep:  [0.03, 0.15, 0.42],
@@ -96,8 +96,9 @@
       const ca = Math.cos(a), sa = Math.sin(a);
       const rx = e1[0]*ca + e2[0]*sa, ry = e1[1]*ca + e2[1]*sa, rz = e1[2]*ca + e2[2]*sa;
       const lx = -e1[0]*sa + e2[0]*ca, ly = -e1[1]*sa + e2[1]*ca, lz = -e1[2]*sa + e2[2]*ca;
-      const wProf = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.70)), 0.46);
-      const hw = 0.245 * len * wProf * (0.42 + 0.58 * u) * (1 + 0.03 * Math.sin(3.0 * Math.PI * u));
+      let wProf = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.66)), 0.40);
+      if (u > 0.90) wProf *= Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.90) / 0.10, 2)));
+      const hw = 0.305 * len * wProf * (0.46 + 0.54 * u) * (1 + 0.03 * Math.sin(3.0 * Math.PI * u));
       const r = len * u;
       const z = (0.07 * Math.sin(Math.PI * Math.min(1, u * 1.05)) - 0.09 * u * u * u) * len * lift
               - 0.07 * len * v * v * u * u
@@ -131,8 +132,8 @@
         const av = Math.abs(v);
         let col = mix([0.64, 0.06, 0.32], P.petalMid, 0.22 + 0.55 * u);
         col = mix(col, P.petalPink, 0.25 + 0.45 * smooth(0.0, 0.55, av));
-        col = mix(col, [0.98, 0.92, 0.90], smooth(0.70, 0.98, av) * 0.90);
-        col = mix(col, [0.99, 0.94, 0.92], smooth(0.88, 1.0, u) * 0.60);
+        col = mix(col, [0.99, 0.94, 0.93], smooth(0.60, 0.96, av) * 0.82);
+        col = mix(col, [0.99, 0.94, 0.93], smooth(0.86, 1.0, u) * 0.75);
         col = mix(col, [0.26, 0.01, 0.11], smooth(0.48, 0.0, u) * 0.85);
         const stri = Math.pow(0.5 + 0.5 * Math.cos(v * 26.0), 6.0);
         col = mix(col, [col[0] * 1.22 + 0.06, col[1] * 1.08 + 0.03, col[2] * 1.14 + 0.05], stri * 0.40);
@@ -159,7 +160,7 @@
       const ca = Math.cos(a), sa = Math.sin(a);
       const out = [e1[0]*ca + e2[0]*sa, e1[1]*ca + e2[1]*sa, e1[2]*ca + e2[2]*sa];
       const side = norm(cross(n, out));
-      const L = 0.32 * s * (0.90 + R() * 0.22);
+      const L = 0.40 * s * (0.92 + R() * 0.24);
       for (let i = 0; i < 16; i++) {
         const t = i / 15;
         const bow = Math.sin(Math.PI * t) * 0.11 * L;
@@ -183,7 +184,7 @@
           tip[2] + out[2]*(t*0.022*s) + side[2]*w
         ];
         if (outsideHead(p)) continue;
-        B.add(p, tip, out, mix(P.anther, [0.88, 0.44, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0128);
+        B.add(p, tip, out, mix(P.anther, [0.88, 0.44, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0146);
       }
     }
     for (let i = 0; i < 40; i++) {
@@ -315,12 +316,12 @@
       if (dot(nn, outw) < 0) nn = [-nn[0], -nn[1], -nn[2]];
 
       const creaseF = 0.5 + 0.5 * Math.cos(folds * th + ph);
-      let col = mix(P.paperDark, P.paperMid, 0.30 + 0.55 * creaseF);
-      col = mix(col, P.paperLite, Math.pow(creaseF, 2.2) * 0.62 + smooth(0.0, 0.20, t) * 0.26);
+      let col = mix(P.paperDark, P.paperMid, 0.16 + 0.66 * creaseF);
+      col = mix(col, P.paperLite, Math.pow(creaseF, 3.0) * 0.72 + smooth(0.0, 0.16, t) * 0.18);
       col = mix(col, P.paperDark, smooth(0.55, 1.0, t) * 0.30);
       if (R() < 0.008) col = mix(col, P.paperLite, 0.55);
 
-      const size = 0.0168 * (0.8 + R() * 0.5);
+      const size = 0.0158 * (0.8 + R() * 0.5);
       const delay = dBase + (1 - t) * dSpread * 0.5 + R() * dSpread * 0.5;
       B.add(p, p, nn, col, delay, size);
     }
@@ -351,11 +352,11 @@
       const cL = [knot[0] + side * 0.150, knot[1] + 0.056, knot[2] + 0.03];
       strip((u, w) => {
         const a = u * Math.PI * 2;
-        const rx = 0.165, ry = 0.104;
+        const rx = 0.150, ry = 0.098;
         const cx = Math.cos(a) * rx, cy = Math.sin(a) * ry;
         let ox = Math.cos(a) / rx, oy = Math.sin(a) / ry;
         const ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
-        const wOff = w * 0.074;
+        const wOff = w * 0.098;
         const px = cL[0] + dir[0] * (cx + ox * wOff) + up[0] * (cy + oy * wOff);
         const py = cL[1] + dir[1] * (cx + ox * wOff) + up[1] * (cy + oy * wOff);
         const pz = cL[2] + dir[2] * (cx + ox * wOff) + up[2] * (cy + oy * wOff) + 0.05 * Math.abs(w) * Math.cos(a);
@@ -438,7 +439,8 @@
       [ 0.00, 1.86,  0.06, 0.90],
       [-0.22, 1.58,  0.24, 0.84],
       [ 0.24, 1.60,  0.26, 0.83],
-      [-0.10, 1.30,  0.44, 0.80]
+      [-0.10, 1.30,  0.44, 0.80],
+      [-0.42, 1.92,  0.06, 0.82]
     ];
 
 
@@ -452,7 +454,8 @@
       [-0.30, 1.30,  0.58, 0.74],
       [ 0.34, 1.28,  0.58, 0.73],
       [-0.06, 1.72,  0.34, 0.62],
-      [ 0.12, 1.44,  0.50, 0.60]
+      [ 0.12, 1.44,  0.50, 0.60],
+      [ 0.06, 2.02,  0.14, 0.62]
     ];
 
 
@@ -462,7 +465,7 @@
     for (const f of (window.NO_LILIES ? [] : LILIES.map(DF))) {
       const p = [f[0], f[1], f[2]];
       const n = norm([f[0] * 0.46, (f[1] - 1.46) * 0.40 + 0.06, 0.95]);
-      lily(B, p, n, f[3] * 1.06 * (0.97 + R() * 0.10), 0.38 + R() * 0.22, 0.30);
+      lily(B, p, n, f[3] * 1.12 * (0.97 + R() * 0.10), 0.38 + R() * 0.22, 0.30);
     }
     for (const f of (window.NO_ROSES ? [] : ROSES.map(DF))) {
       const p = [f[0], f[1], f[2]];
