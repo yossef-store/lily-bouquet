@@ -39,10 +39,10 @@
   varying float vAlpha;
 
   void main() {
-    float asmT = clamp((uTime - 0.45 - min(aDelay, 1.15) * 1.95) / 1.55, 0.0, 1.0);
+    float asmT = clamp((uTime - 0.04 - min(aDelay, 1.15) * 0.34) / 0.60, 0.0, 1.0);
     float e = 1.0 - pow(1.0 - asmT, 3.0);
 
-    float bloomT = clamp((uTime - 2.30 - aDelay * 0.95) / 1.75, 0.0, 1.0);
+    float bloomT = clamp((uTime - 0.70 - aDelay * 0.26) / 0.50, 0.0, 1.0);
     float eb = bloomT * bloomT * (3.0 - 2.0 * bloomT);
     vec3 bud = mix(aClosed, aTarget, eb);
 
@@ -258,7 +258,7 @@
 
   // ---------- sizing ----------
   let W = 1, H = 1, dpr = 1, baseDist = 7.5;
-  const BQ_W = 2.62, BQ_H = 2.95;
+  const BQ_W = 2.24, BQ_H = 3.74;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -268,7 +268,7 @@
     canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const aspect = W / H;
-    baseDist = Math.max(BQ_W / (2 * TAN * aspect), BQ_H / (2 * TAN)) * 1.03;
+    baseDist = Math.max(BQ_H / (2 * TAN), BQ_W / (2 * TAN * aspect) * 0.90) * 1.01;
   }
 
   // ---------- animation state ----------
@@ -289,10 +289,10 @@
     const cyc = 16.5;
     const zIn = 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, (t - 4.6)) / cyc);
     const zoom = t < 4.6 ? 0 : zIn;
-    const dist = baseDist * (1 - 0.10 * zoom) * (1 + 0.008 * Math.sin(t * 0.9));
+    const dist = baseDist * (1 - 0.05 * zoom) * (1 + 0.008 * Math.sin(t * 0.9));
     const target = [
       Math.sin(t * 0.13) * 0.02,
-      1.34 + zoom * 0.10,
+      0.76 + zoom * 0.06,
       0
     ];
     const eye = [target[0], target[1] + 0.06, target[2] + dist];
@@ -340,7 +340,7 @@
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uTime'), t);
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uPixel'), pixel);
     gl.uniform3fv(gl.getUniformLocation(progBfly, 'uCam'), new Float32Array(eye));
-    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([0.60, 2.14, 1.02]));
+    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([0.62, 2.14, 1.04]));
     bindAttribs(bfly);
     gl.drawArrays(gl.POINTS, 0, bfly.count);
     unbindAttribs(progBfly, bfly);
