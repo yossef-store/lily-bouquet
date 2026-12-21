@@ -258,7 +258,7 @@
 
   // ---------- sizing ----------
   let W = 1, H = 1, dpr = 1, baseDist = 7.5;
-  const BQ_W = 3.02, BQ_H = 2.90;
+  const BQ_W = 2.66, BQ_H = 2.85;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -289,10 +289,10 @@
     const cyc = 16.5;
     const zIn = 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, (t - 4.6)) / cyc);
     const zoom = t < 4.6 ? 0 : zIn;
-    const dist = baseDist * (1 - 0.15 * zoom) * (1 + 0.008 * Math.sin(t * 0.9));
+    const dist = baseDist * (1 - 0.10 * zoom) * (1 + 0.008 * Math.sin(t * 0.9));
     const target = [
       Math.sin(t * 0.13) * 0.02,
-      1.22 + zoom * 0.16,
+      1.18 + zoom * 0.10,
       0
     ];
     const eye = [target[0], target[1] + 0.06, target[2] + dist];
@@ -340,7 +340,7 @@
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uTime'), t);
     gl.uniform1f(gl.getUniformLocation(progBfly, 'uPixel'), pixel);
     gl.uniform3fv(gl.getUniformLocation(progBfly, 'uCam'), new Float32Array(eye));
-    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([1.02, 1.92, 1.22]));
+    gl.uniform3fv(gl.getUniformLocation(progBfly, 'uBase'), new Float32Array([0.68, 1.94, 1.06]));
     bindAttribs(bfly);
     gl.drawArrays(gl.POINTS, 0, bfly.count);
     unbindAttribs(progBfly, bfly);
@@ -388,6 +388,8 @@
   // ---------- go ----------
   resize();
   build();
+  const qp = new URLSearchParams(location.search);
+  if (qp.has('t')) t0 = performance.now() / 1000 - parseFloat(qp.get('t'));
   requestAnimationFrame(frame);
 
   // tiny hook for automated screenshots
