@@ -34,11 +34,11 @@
     roseLite:  [0.74, 0.45, 0.54],
     leafDark:  [0.07, 0.17, 0.10],
     leafMid:   [0.14, 0.30, 0.18],
-    paperDark: [0.36, 0.19, 0.23],
-    paperMid:  [0.60, 0.36, 0.39],
-    paperLite: [0.88, 0.69, 0.71],
-    ribbonLt:  [0.95, 0.84, 0.86],
-    ribbonMd:  [0.78, 0.58, 0.63],
+    paperDark: [0.25, 0.11, 0.15],
+    paperMid:  [0.45, 0.24, 0.28],
+    paperLite: [0.68, 0.46, 0.49],
+    ribbonLt:  [0.82, 0.60, 0.65],
+    ribbonMd:  [0.50, 0.28, 0.34],
     bflyDeep:  [0.03, 0.15, 0.42],
     bflyMid:   [0.10, 0.42, 0.86],
     bflyLite:  [0.45, 0.76, 1.00]
@@ -90,14 +90,14 @@
     const rot = R() * Math.PI * 2;
     const len = 0.42 * s;
     const curl = 0.80 + R() * 0.40;
-    const tone = 0.70 + R() * 0.62;
+    const tone = 0.58 + R() * 0.86;
     const hueShift = (R() - 0.5) * 0.10;
 
     function pp(a, u, v, lift) {
       const ca = Math.cos(a), sa = Math.sin(a);
       const rx = e1[0]*ca + e2[0]*sa, ry = e1[1]*ca + e2[1]*sa, rz = e1[2]*ca + e2[2]*sa;
       const lx = -e1[0]*sa + e2[0]*ca, ly = -e1[1]*sa + e2[1]*ca, lz = -e1[2]*sa + e2[2]*ca;
-      const hw = 0.270 * len * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.58)), 0.62) *
+      const hw = 0.310 * len * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.56)), 0.50) *
                  (1 + 0.04 * Math.sin(3.0 * Math.PI * u));
       const r = len * u;
       const z = (0.05 * Math.sin(Math.PI * Math.min(1, u * 1.05)) - 0.10 * u * u * u) * len * lift
@@ -110,7 +110,7 @@
     }
 
     const petals = 6;
-    const nP = 1500;
+    const nP = 1750;
     for (let k = 0; k < petals; k++) {
       const a = rot + (k / petals) * Math.PI * 2 + (R() - 0.5) * 0.08;
       const dPetal = dBase + (k / petals) * dSpread * 0.45 + R() * dSpread * 0.35;
@@ -131,9 +131,9 @@
         const av = Math.abs(v);
         let col = mix([0.62, 0.05, 0.30], P.petalMid, 0.25 + 0.55 * u);
         col = mix(col, P.petalPink, 0.25 + 0.45 * smooth(0.0, 0.55, av));
-        col = mix(col, P.petalPale, smooth(0.80, 0.99, av) * 0.95);
+        col = mix(col, [0.97, 0.90, 0.89], smooth(0.82, 0.99, av) * 0.85);
         col = mix(col, [1.0, 0.94, 0.96], smooth(0.93, 1.0, u) * 0.75);
-        col = mix(col, [0.50, 0.03, 0.24], smooth(0.30, 0.0, av) * 0.55);
+        col = mix(col, [0.30, 0.02, 0.12], smooth(0.34, 0.0, av) * 0.70);
         col = mix(col, P.petalDark, (1 - smooth(0.0, 0.16, u)) * (0.30 + deepBias * 0.5));
         if (tone > 1.0) col = mix(col, [0.98, 0.90, 0.94], (tone - 1.0) * 0.55);
         else col = [col[0] * tone, col[1] * tone, col[2] * tone];
@@ -158,7 +158,7 @@
       const a = rot + (k / 6) * Math.PI * 2 + 0.3;
       const ca = Math.cos(a), sa = Math.sin(a);
       const out = [e1[0]*ca + e2[0]*sa, e1[1]*ca + e2[1]*sa, e1[2]*ca + e2[2]*sa];
-      const L = 0.25 * s * (0.85 + R() * 0.30);
+      const L = 0.36 * s * (0.85 + R() * 0.30);
       for (let i = 0; i < 10; i++) {
         const t = i / 9;
         const p = [
@@ -167,7 +167,7 @@
           c[2] + out[2] * L * 0.85 * t + n[2] * L * t
         ];
         B.add(p, [c[0] + n[0]*0.06, c[1] + n[1]*0.06, c[2] + n[2]*0.06], n,
-              mix(P.filament, P.petalPale, R() * 0.3), dBase + R() * 0.08, 0.0078);
+              mix(P.filament, P.petalPale, R() * 0.3), dBase + R() * 0.08, 0.0088);
       }
       const tip = [c[0] + out[0]*L*0.85 + n[0]*L, c[1] + out[1]*L*0.85 + n[1]*L, c[2] + out[2]*L*0.85 + n[2]*L];
       for (let i = 0; i < 14; i++) {
@@ -177,7 +177,7 @@
           tip[1] + out[1]*(t*0.020*s) + n[1]*w,
           tip[2] + out[2]*(t*0.020*s) + n[2]*w
         ];
-        B.add(p, tip, out, mix(P.anther, [0.70, 0.30, 0.09], R() * 0.6), dBase + R() * 0.08, 0.0092);
+        B.add(p, tip, out, mix(P.anther, [0.85, 0.42, 0.10], R() * 0.7), dBase + R() * 0.08, 0.0112);
       }
     }
     for (let i = 0; i < 40; i++) {
@@ -274,8 +274,8 @@
   // ================= WRAPPING PAPER =================
   function paper(B, dBase, dSpread) {
     const R = B.R;
-    const yRimBase = 0.96, yTie = 0.16, yBot = -0.06;
-    const rRim = 0.96, rTie = 0.090, rBot = 0.175;
+    const yRimBase = 0.90, yTie = 0.12, yBot = -0.08;
+    const rRim = 0.88, rTie = 0.084, rBot = 0.155;
     const folds = 9, ph = 0.7;
 
     function rimY(th) {
@@ -324,7 +324,7 @@
   // ================= RIBBON BOW =================
   function ribbon(B, dBase, dSpread) {
     const R = B.R;
-    const knot = [0, 0.17, 0.13];
+    const knot = [0, 0.13, 0.12];
 
     function strip(fn, uN, wN, colFn, dSpreadLocal, sizeBase) {
       for (let i = 0; i < uN; i++) {
@@ -343,31 +343,31 @@
       const dir = norm([side * 0.97, 0.22, 0.08]);
       const up = norm([side * -0.10, 0.97, 0.10]);
       const nrm = norm(cross(dir, up));
-      const cL = [knot[0] + side * 0.195, knot[1] + 0.045, knot[2] + 0.03];
+      const cL = [knot[0] + side * 0.170, knot[1] + 0.040, knot[2] + 0.03];
       strip((u, w) => {
         const a = u * Math.PI * 2;
-        const rx = 0.205, ry = 0.125;
+        const rx = 0.180, ry = 0.112;
         const cx = Math.cos(a) * rx, cy = Math.sin(a) * ry;
         let ox = Math.cos(a) / rx, oy = Math.sin(a) / ry;
         const ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
-        const wOff = w * 0.150;
+        const wOff = w * 0.092;
         const px = cL[0] + dir[0] * (cx + ox * wOff) + up[0] * (cy + oy * wOff);
         const py = cL[1] + dir[1] * (cx + ox * wOff) + up[1] * (cy + oy * wOff);
         const pz = cL[2] + dir[2] * (cx + ox * wOff) + up[2] * (cy + oy * wOff) + 0.05 * Math.abs(w) * Math.cos(a);
         return { p: [px, py, pz], n: nrm };
       }, 640, 24, (u, w) => {
         let col = mix(P.ribbonMd, P.ribbonLt, 0.28 + 0.72 * Math.abs(Math.sin(u * Math.PI * 2 + 0.6)));
-        col = mix(col, P.ribbonMd, Math.pow(Math.abs(w), 2.2) * 0.60);
+        col = mix(col, P.ribbonMd, Math.pow(Math.abs(w), 1.2) * 0.95);
         return col;
-      }, dSpread, 0.0102);
+      }, dSpread, 0.0112);
     }
 
     // two tails hanging down
     for (const side of [-1, 1]) {
       strip((u, w) => {
         if (u > 0.88 && Math.abs(w) < 0.42) return null;
-        const px = knot[0] + side * (0.035 + 0.235 * Math.pow(u, 0.8));
-        const py = knot[1] - 0.05 - 0.44 * u;
+        const px = knot[0] + side * (0.030 + 0.180 * Math.pow(u, 0.8));
+        const py = knot[1] - 0.04 - 0.34 * u;
         const pz = knot[2] + 0.03 * Math.sin(u * 3.0);
         const wid = 0.105 * (1 - 0.18 * u);
         const twist = 0.45 * Math.sin(u * 2.2);
@@ -383,7 +383,7 @@
         let col = mix(P.ribbonLt, P.ribbonMd, 0.20 + 0.60 * u);
         col = mix(col, P.ribbonMd, Math.pow(Math.abs(w), 2) * 0.45);
         return col;
-      }, dSpread, 0.0102);
+      }, dSpread, 0.0112);
     }
 
     // knot
@@ -415,31 +415,36 @@
         C[2] + Math.sin(ph) * Math.sin(th) * RZ * k
       ];
       const nn = norm([p[0] - C[0], p[1] - C[1], p[2] - C[2]]);
-      B.add(p, p, nn, mix([0.06, 0.12, 0.07], [0.16, 0.30, 0.17], R() * 0.8), 0.15 + R() * 0.42, 0.0085 * (0.7 + R() * 0.5));
+      B.add(p, p, nn, mix([0.04, 0.08, 0.05], [0.11, 0.21, 0.12], R() * 0.8), 0.15 + R() * 0.42, 0.0085 * (0.7 + R() * 0.5));
     }
 
     // ---- hand-placed arrangement: a tight dome of big lilies with roses between ----
     const LILIES = [
-      [ 0.00, 2.02, -0.34, 0.95],
-      [-0.72, 1.82, -0.10, 0.94],
-      [ 0.74, 1.80, -0.10, 0.93],
-      [-0.96, 1.40,  0.12, 0.90],
-      [ 0.98, 1.38,  0.12, 0.89],
-      [-0.52, 1.12,  0.44, 0.88],
-      [ 0.54, 1.10,  0.44, 0.87],
-      [ 0.00, 1.48,  0.50, 0.91],
-      [ 0.02, 0.96,  0.56, 0.86]
+      [ 0.00, 2.00, -0.40, 0.92],
+      [-0.70, 1.84, -0.16, 0.96],
+      [ 0.72, 1.82, -0.16, 0.94],
+      [-0.98, 1.36,  0.10, 0.90],
+      [ 1.00, 1.34,  0.10, 0.89],
+      [-0.40, 1.56,  0.34, 1.00],
+      [ 0.42, 1.54,  0.34, 0.98],
+      [-0.56, 1.06,  0.52, 0.88],
+      [ 0.58, 1.04,  0.52, 0.87],
+      [ 0.02, 1.24,  0.66, 1.02],
+      [ 0.00, 1.86,  0.06, 0.90]
     ];
+
 
 
     const ROSES = [
-      [-0.42, 1.94, -0.16, 0.80],
-      [ 0.46, 1.92, -0.16, 0.79],
-      [-0.86, 1.08,  0.52, 0.78],
-      [ 0.88, 1.06,  0.52, 0.77],
-      [ 0.00, 1.24,  0.68, 0.84],
-      [ 0.00, 1.76,  0.10, 0.78]
+      [ 0.00, 1.80, -0.30, 0.66],
+      [-0.36, 1.94, -0.02, 0.72],
+      [ 0.40, 1.92, -0.02, 0.71],
+      [-0.86, 1.60,  0.26, 0.70],
+      [ 0.88, 1.58,  0.26, 0.69],
+      [-0.30, 1.30,  0.58, 0.74],
+      [ 0.34, 1.28,  0.58, 0.73]
     ];
+
 
 
 
@@ -483,7 +488,7 @@
     const loc = [], side = [], col = [], sz = [], dl = [];
 
     function push(p, s, c, size, d) {
-      loc.push(p[0], p[1], p[2]); side.push(s); col.push(c[0], c[1], c[2]); sz.push(size); dl.push(d);
+      loc.push(p[0] * 0.74, p[1] * 0.74, p[2] * 0.74); side.push(s); col.push(c[0], c[1], c[2]); sz.push(size); dl.push(d);
     }
 
     // body
